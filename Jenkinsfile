@@ -2,7 +2,7 @@ pipeline{
     agent any
     
     stages{
-          stage("checkout SCM"){
+          stage("Checkout SCM"){
            checkout scm
            echo "Code checked out successfully"
         }
