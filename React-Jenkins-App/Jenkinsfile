@@ -16,22 +16,35 @@ pipeline {
                 sh '''
                     sudo apt-get update
                     sudo apt-get install -y nodejs npm
-                    node -v
-                    npm -v
+                    node --version
+                    npm --version
                 '''
+                echo 'Node.js and npm installed successfully'
+            }
+        }
+
+        stage('Install Nginx') {
+            steps {
+                sh '''
+                    sudo apt-get install -y nginx
+                    sudo systemctl enable nginx
+                    sudo systemctl start nginx
+                    sudo systemctl status nginx --no-pager
+                '''
+                echo 'Nginx installed and started successfully'
             }
         }
 
         stage('Check Project') {
             steps {
                 sh '''
-                    echo "Workspace:"
+                    echo "Current workspace:"
                     pwd
 
-                    echo "Files:"
+                    echo "Project files:"
                     ls -la
 
-                    echo "Searching package.json:"
+                    echo "Finding package.json:"
                     find . -name package.json
                 '''
             }
@@ -42,6 +55,7 @@ pipeline {
                 dir('React-Jenkins-App') {
                     sh 'npm install'
                 }
+                echo 'Dependencies installed successfully'
             }
         }
 
@@ -50,12 +64,20 @@ pipeline {
                 dir('React-Jenkins-App') {
                     sh 'npm run build'
                 }
+                echo 'React application built successfully'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'React application built successfully!'
+                dir('React-Jenkins-App') {
+                    sh '''
+                        sudo rm -rf /var/www/html/*
+                        sudo cp -r dist/* /var/www/html/
+                        sudo systemctl restart nginx
+                    '''
+                }
+                echo 'React application deployed successfully'
             }
         }
     }
