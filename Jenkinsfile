@@ -1,28 +1,44 @@
-pipeline{
+
+pipeline {
     agent any
-    
-    stages{
-          stage("Checkout SCM"){
-           checkout scm
-           echo "Code checked out successfully"
+
+    stages {
+
+        stage('Checkout SCM') {
+            steps {
+                checkout scm
+                echo 'Code checked out successfully'
+            }
         }
-        stage("Install Tools"){
-            sh "sudo apt update"
-            sh "sudo apt install nodejs npm nginx -y"
-            echo "Nodejs, npm and nginx installed successfully"
+
+        stage('Install Tools') {
+            steps {
+                sh 'sudo apt-get update'
+                sh 'sudo apt-get install -y nodejs npm'
+                echo 'Tools installed successfully'
+            }
         }
-          stage('Install Dependencies'){
-            sh "npm install"
-            echo "Dependencies installed successfully"
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm install'
+                echo 'Dependencies installed successfully'
+            }
         }
-          stage("Build"){
-            sh "npm run build"
-            echo "Build completed successfully"
+
+        stage('Build') {
+            steps {
+                sh 'npm run build'
+                echo 'Build completed successfully'
+            }
         }
-          stage("Deploy"){
-            sh "sudo cp -r dist/* /var/www/html/"
-            sh "sudo systemctl restart nginx"
-            echo "Deployment completed successfully"
+
+        stage('Deploy') {
+            steps {
+                sh 'sudo cp -r dist/* /var/www/html/'
+                sh 'sudo systemctl restart nginx'
+                echo 'Deployment completed successfully'
+            }
         }
     }
 }
