@@ -21,6 +21,7 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
+                sh 'cd React-Jenkins-App'
                 sh 'npm install'
                 echo 'Dependencies installed successfully'
             }
